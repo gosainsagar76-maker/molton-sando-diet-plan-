@@ -1,0 +1,153 @@
+#include <iostream>
+#include <limits>
+#include <fstream>
+using namespace std;
+
+
+bool login() {
+    const string PASSWORD = "12345"; 
+    string input;
+    int attempts = 3;
+
+    while (attempts > 0) {
+        cout << "Enter password: ";
+        cin >> input;
+
+        if (input == PASSWORD) {
+            cout << "Access granted.\n";
+            return true;
+        } else {
+            attempts--;
+            cout << "Incorrect password. Attempts left: " << attempts << endl;
+        }
+    }
+
+    cout << "Access denied.\n";
+    return false;
+}
+
+
+float getPositiveInput(string prompt) {
+    float value;
+
+    while (true) {
+        cout << prompt;
+        cin >> value;
+
+        if (cin.fail() || value <= 0) {
+            cout << "Invalid input. Enter a positive number.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        } else {
+            return value;
+        }
+    }
+}
+
+
+float calculateBMI(float weight, float height) {
+    return weight / (height * height);
+}
+
+
+void saveToFile(int age, float weight, float height, float bmi, string category) {
+    ofstream file("bmi_records.txt", ios::app);
+
+    if (file.is_open()) {
+        file << "Age: " << age
+             << ", Weight: " << weight
+             << ", Height: " << height
+             << ", BMI: " << bmi
+             << ", Category: " << category << endl;
+
+        file.close();
+    } else {
+        cout << "Error saving file.\n";
+    }
+}
+
+
+void showResult(int age, float weight, float height, float bmi) {
+    string category;
+
+    cout << "\nYour BMI is: " << bmi << endl;
+    cout << "\nCategory & Recommendation:\n";
+
+    if (bmi < 18.5) {
+        category = "Underweight";
+        cout << "Underweight\n";
+        cout << "Diet: High Calorie Diet\n";
+        cout << "Exercise: Light Exercise\n";
+    }
+    else if (bmi < 25) {
+        category = "Normal Weight";
+        cout << "Normal Weight\n";
+        cout << "Diet: Balanced Diet\n";
+        cout << "Exercise: Regular Exercise\n";
+    }
+    else {
+        category = "Overweight";
+        cout << "Overweight\n";
+        cout << "Diet: Low Calorie Diet\n";
+        cout << "Exercise: Cardio Exercise\n";
+    }
+
+    
+    saveToFile(age, weight, height, bmi, category);
+    cout << "\nResult saved to file.\n";
+}
+
+int main() {
+    if (!login()) {
+        return 0;
+    }
+
+    int choice;
+
+    do {
+        cout << "\n===== BMI Program Menu =====\n";
+        cout << "1. Calculate BMI\n";
+        cout << "2. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (cin.fail()) {
+            cout << "Invalid input.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+
+        switch (choice) {
+            case 1: {
+                int age;
+                cout << "Enter Age: ";
+                cin >> age;
+
+                if (cin.fail() || age <= 0) {
+                    cout << "Invalid age.\n";
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    break;
+                }
+
+                float weight = getPositiveInput("Enter Weight (kg): ");
+                float height = getPositiveInput("Enter Height (meters): ");
+
+                float bmi = calculateBMI(weight, height);
+                showResult(age, weight, height, bmi);
+                break;
+            }
+
+            case 2:
+                cout << "Goodbye!\n";
+                break;
+
+            default:
+                cout << "Invalid choice.\n";
+        }
+
+    } while (choice != 2);
+
+    return 0;
+}
